@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>渠道新商经营看板</title>
+  <title>渠道新商经营看板1.0</title>
   <style>
     :root{--bg:#f5f6f8;--card:#fff;--ink:#1f2329;--muted:#646a73;--line:#e5e6eb;--blue:#3370ff;--green:#00a870;--orange:#f08c00;--red:#e34d59;--navy:#17233d}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Arial,sans-serif}.wrap{width:min(1480px,calc(100% - 32px));margin:auto}
@@ -24,7 +24,7 @@
   </style>
 </head>
 <body>
-<header><div class="wrap header"><div><h1>渠道新商经营看板</h1><p>经营总览 → 特殊商考核 → 回款经营 → 招商质量与动作</p></div><div class="snapshot" id="snapshot"></div></div></header>
+<header><div class="wrap header"><div><h1>渠道新商经营看板1.0</h1><p>经营总览 → 特殊商考核 → 回款经营 → 招商质量与动作</p></div><div class="snapshot" id="snapshot"></div></div></header>
 <nav><div class="wrap"><a href="#overview">经营总览</a><a href="#assessment">特殊商考核</a><a href="#payment">回款经营</a><a href="#owner">招商质量与动作</a></div></nav>
 <main class="wrap">
   <section class="section" id="overview"><div class="section-head"><div><h2>01 经营总览</h2><p>领导首页：只回答结果、风险与优先事项</p></div><p>明细数据下沉至对应模块</p></div>
@@ -45,21 +45,22 @@
 </main>
 <footer>数据源：26年新签代理明细、回款信息-月度 · 快照数据 · 活跃与组合品15单数据待完善</footer>
 <script>
-const CUT=new Date('2026-07-25T00:00:00+08:00'),fmt=n=>Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:2}),money=n=>'¥'+fmt(n),pct=n=>(n*100).toFixed(1)+'%',esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),date=n=>n?new Date(n).toLocaleDateString('zh-CN'):'—';
+const CUT=new Date('2026-08-14T00:00:00+08:00'),fmt=n=>Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:2}),money=n=>'¥'+fmt(n),pct=n=>(n*100).toFixed(1)+'%',esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),date=n=>n?new Date(n).toLocaleDateString('zh-CN'):'—';
 const pay=x=>Object.values(x.monthly||{}).reduce((a,b)=>a+Number(b||0),0),ms=x=>Object.entries(x.monthly||{}).filter(([m])=>m).sort(),last2=x=>{const a=ms(x);return[Number(a.at(-2)?.[1]||0),Number(a.at(-1)?.[1]||0)]},deadline=x=>{const d=new Date(x.signDate);d.setMonth(d.getMonth()+3);return d},days=x=>Math.ceil((deadline(x)-CUT)/86400000);
-fetch('./data.json?v=20260725').then(r=>r.json()).then(D=>{
+fetch('./data.json?v=20260814').then(r=>r.json()).then(D=>{
  const normal=D.filter(x=>x.attribute==='正常新商'),special=D.filter(x=>x.attribute==='特殊商'),p0=special.filter(x=>x.level.includes('P0')),trial=special.filter(x=>x.level.includes('试点')),expired=special.filter(x=>x.status.includes('到期')),activeTrial=trial.filter(x=>!x.status.includes('到期')),zero=D.filter(x=>pay(x)===0);
  const total=D.reduce((s,x)=>s+pay(x),0),rank=[...D].sort((a,b)=>pay(b)-pay(a)),top1=pay(rank[0])/total,top5=rank.slice(0,5).reduce((s,x)=>s+pay(x),0)/total,resolved=p0.length+expired.length,resolvedRate=resolved?p0.length/resolved:0;
  const months=[...new Set(D.flatMap(x=>Object.keys(x.monthly||{})))].filter(Boolean).sort(),mt=months.map(m=>D.reduce((s,x)=>s+Number(x.monthly[m]||0),0)),maxM=Math.max(...mt,1),latestShare=mt.at(-1)/total;
- snapshot.textContent=`数据截至2026年7月24日 · ${D.length}家新商`;
+ const latestMonth=months.at(-1)||'',latestMonthLabel=latestMonth?Number(latestMonth.slice(5))+'月':'本月';
+ snapshot.textContent=`数据更新于2026年8月14日 · ${D.length}家新商`;
  const K=[['新签代理',D.length+'家',`正常${normal.length} · 特殊${special.length}`,''],['累计回款',money(total),`${D.length-zero.length}家产生回款`,'green'],['本月回款',money(mt.at(-1)),`占累计${pct(latestShare)}`,''],['已结论成功率',pct(resolvedRate),`${p0.length}转P0 · ${expired.length}终止`,'green'],['30天内临期',activeTrial.filter(x=>days(x)<=30).length+'家','15单状态待补','orange'],['零回款',zero.length+'家',`占比${pct(zero.length/D.length)}`,'red']];
  kpis.innerHTML=K.map(x=>`<article class="card kpi ${x[3]}"><div class="label">${x[0]}</div><div class="value">${x[1]}</div><div class="sub">${x[2]}</div></article>`).join('');
- conclusions.innerHTML=[['结果判断',`累计回款<span class="em">${money(total)}</span>，已结论特殊商成功率<span class="em greentext">${pct(resolvedRate)}</span>。`,''],['风险判断',`7月贡献<span class="em redtext">${pct(latestShare)}</span>，前5家贡献<span class="em redtext">${pct(top5)}</span>，回款集中。`,'red'],['优先事项',`优先补齐15单数据，跟进<span class="em orangetext">${activeTrial.filter(x=>days(x)<=30).length}家</span>临期商和<span class="em redtext">${zero.length}家</span>零回款商。`,'orange']].map(x=>`<article class="card conclusion ${x[2]}"><h3>${x[0]}</h3><p>${x[1]}</p></article>`).join('');
+ conclusions.innerHTML=[['结果判断',`累计回款<span class="em">${money(total)}</span>，已结论特殊商成功率<span class="em greentext">${pct(resolvedRate)}</span>。`,''],['风险判断',`${latestMonthLabel}贡献<span class="em redtext">${pct(latestShare)}</span>，前5家贡献<span class="em redtext">${pct(top5)}</span>，回款集中。`,'red'],['优先事项',`优先补齐15单数据，跟进<span class="em orangetext">${activeTrial.filter(x=>days(x)<=30).length}家</span>临期商和<span class="em redtext">${zero.length}家</span>零回款商。`,'orange']].map(x=>`<article class="card conclusion ${x[2]}"><h3>${x[0]}</h3><p>${x[1]}</p></article>`).join('');
  monthBars.innerHTML=months.map((m,i)=>`<div class="bar-wrap"><div class="bar" style="height:${Math.max(3,mt[i]/maxM*160)}px"><b>${fmt(mt[i])}</b></div><label>${m.slice(5)}月</label></div>`).join('');
  const F=[['特殊商签约',special.length],['考察中',activeTrial.length],['转P0',p0.length],['已终止',expired.length]],maxF=Math.max(...F.map(x=>x[1]),1);funnel.innerHTML=F.map(x=>`<div class="funnel-row"><span>${x[0]}</span><div class="track"><div class="fill" style="width:${Math.max(7,x[1]/maxF*100)}%">${x[1]}</div></div><b>${x[1]}家</b></div>`).join('');
  assessmentStats.innerHTML=[['考察中',activeTrial.length,'特殊商待出结论','orange'],['30天内临期',activeTrial.filter(x=>days(x)<=30).length,'需优先跟进','red'],['已转P0',p0.length,'考核成功','green'],['已终止',expired.length,'未续签','red']].map(x=>`<div class="card mini"><span class="label">${x[0]}</span><b class="${x[3]}text">${x[1]}家</b><span class="sub">${x[2]}</span></div>`).join('');
  assessmentRows.innerHTML=[...special].sort((a,b)=>{const ap=a.level.includes('P0')?9999:days(a),bp=b.level.includes('P0')?9999:days(b);return ap-bp}).map(x=>{const done=x.level.includes('P0'),end=x.status.includes('到期');return`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.signer)}</td><td>${date(x.signDate)}</td><td>${date(deadline(x))}</td><td>${done?'已转正':end?'已终止':days(x)+'天'}</td><td><span class="badge ${done?'green':end?'red':'orange'}">${esc(x.level)}</span></td><td><span class="badge orange">待补录</span></td><td class="num">${money(pay(x))}</td><td>${done?'持续经营':end?'复盘终止原因':days(x)<=30?'优先确认15单进度':'持续跟进'}</td></tr>`}).join('');
- const Q=[['7月回款占比',latestShare],['头部1家占比',top1],['前5家占比',top5],['有回款代理占比',(D.length-zero.length)/D.length]];quality.innerHTML=Q.map(x=>`<div class="quality-row"><span>${x[0]}</span><div class="progress"><i style="width:${x[1]*100}%"></i></div><b>${pct(x[1])}</b></div>`).join('');
+ const Q=[[`${latestMonthLabel}回款占比`,latestShare],['头部1家占比',top1],['前5家占比',top5],['有回款代理占比',(D.length-zero.length)/D.length]];quality.innerHTML=Q.map(x=>`<div class="quality-row"><span>${x[0]}</span><div class="progress"><i style="width:${x[1]*100}%"></i></div><b>${pct(x[1])}</b></div>`).join('');
  const risk=D.map(x=>{const[a,b]=last2(x),tags=[];if(pay(x)===0)tags.push('零回款');if(a>0&&b<a*.7)tags.push('回款下降');if(a>0&&b===0)tags.push('本月中断');return{x,a,b,tags}}).filter(r=>r.tags.length).sort((a,b)=>b.tags.length-a.tags.length||pay(a.x)-pay(b.x));
  paymentRiskRows.innerHTML=risk.map(r=>`<tr><td><b>${esc(r.x.name)}</b></td><td>${esc(r.x.attribute)}</td><td>${esc(r.x.signer)}</td><td class="num">${money(pay(r.x))}</td><td class="num">${money(r.a)}</td><td class="num">${money(r.b)}</td><td>${r.tags.map(t=>`<span class="badge ${t==='零回款'?'red':'orange'}">${t}</span>`).join(' ')}</td><td>${r.tags.includes('零回款')?'确认首单和预计回款日':'复盘项目节奏与下月预测'}</td></tr>`).join('');
  const sm={};D.forEach(x=>{const k=x.signer||'未填写';sm[k]??={n:0,s:0,p0:0,end:0,pay:0,zero:0};const v=sm[k];v.n++;v.s+=x.attribute==='特殊商';v.p0+=x.level.includes('P0');v.end+=x.attribute==='特殊商'&&x.status.includes('到期');v.pay+=pay(x);v.zero+=pay(x)===0});const signerData=Object.entries(sm).sort((a,b)=>b[1].pay-a[1].pay);
